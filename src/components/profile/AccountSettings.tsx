@@ -261,6 +261,11 @@ export function AccountSettings() {
   };
 
   const handleChangePassword = async () => {
+    if (!currentPassword.trim()) {
+      toast.error("Please enter your current password");
+      return;
+    }
+
     if (!newPassword.trim()) {
       toast.error("Please enter a new password");
       return;
@@ -279,7 +284,8 @@ export function AccountSettings() {
     setPasswordChanging(true);
     try {
       const { error } = await supabase.auth.updateUser({
-        password: newPassword
+        password: newPassword,
+        current_password: currentPassword,
       });
 
       if (error) throw error;
@@ -605,11 +611,37 @@ export function AccountSettings() {
               Change Password
             </DialogTitle>
             <DialogDescription>
-              Enter your new password. Make sure it's at least 6 characters long.
+              Confirm your current password, then choose a new password with at least 6 characters.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="currentPassword">Current Password</Label>
+              <div className="relative">
+                <Input
+                  id="currentPassword"
+                  type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Enter current password"
+                  autoComplete="current-password"
+                  className="pr-10"
+                  required
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-0 h-full px-3"
+                  aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                >
+                  {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </Button>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="newPassword">New Password</Label>
               <div className="relative">
@@ -619,6 +651,7 @@ export function AccountSettings() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter new password"
+                  autoComplete="new-password"
                   className="pr-10"
                 />
                 <Button
@@ -641,6 +674,7 @@ export function AccountSettings() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm new password"
+                autoComplete="new-password"
               />
             </div>
 
@@ -666,6 +700,7 @@ export function AccountSettings() {
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => {
               setShowPasswordDialog(false);
+              setCurrentPassword("");
               setNewPassword("");
               setConfirmPassword("");
             }}>
@@ -673,7 +708,7 @@ export function AccountSettings() {
             </Button>
             <Button 
               onClick={handleChangePassword} 
-              disabled={passwordChanging || newPassword.length < 6 || newPassword !== confirmPassword}
+              disabled={passwordChanging || !currentPassword.trim() || newPassword.length < 6 || newPassword !== confirmPassword}
             >
               {passwordChanging ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               Change Password

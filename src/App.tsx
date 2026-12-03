@@ -22,6 +22,7 @@ const Game = lazy(() => import("./pages/Game"));
 const MobaGame = lazy(() => import("./pages/MobaGame"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Auth = lazy(() => import("./pages/Auth"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Shop = lazy(() => import("./pages/Shop"));
@@ -148,6 +149,7 @@ const App = () => (
               <Route path="/ai-hub" element={<AIHub />} />
               <Route path="/games" element={<Games />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/game" element={<Game />} />
               <Route path="/game/:category" element={<Game />} />
               <Route path="/moba-game" element={<MobaGame />} />

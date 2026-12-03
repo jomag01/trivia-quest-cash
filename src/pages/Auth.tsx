@@ -28,6 +28,9 @@ const Auth = () => {
   const [phoneError, setPhoneError] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isSettingPhonePassword, setIsSettingPhonePassword] = useState(false);
+  const [phoneNewPassword, setPhoneNewPassword] = useState("");
+  const [phoneConfirmPassword, setPhoneConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,10 +67,10 @@ const Auth = () => {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && !isForgotPassword) {
       if (nextPath) window.location.href = nextPath; else navigate("/dashboard");
     }
-  }, [user, navigate]);
+  }, [user, navigate, nextPath, isForgotPassword]);
 
   useEffect(() => {
     // Parse and track referral from URL on mount
@@ -134,7 +137,7 @@ const Auth = () => {
     try {
       if (resetMethod === 'email') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/`,
+          redirectTo: `${window.location.origin}/reset-password`,
         });
 
         if (error) throw error;
@@ -178,20 +181,49 @@ const Auth = () => {
         return;
       }
 
-      const { error } = await supabase.auth.verifyOtp({
+      const { data, error } = await supabase.auth.verifyOtp({
         phone: phoneNumber,
         token: verificationCode,
         type: 'sms'
       });
 
       if (error) throw error;
+      if (!data.session) throw new Error("Phone verification did not create a reset session. Please request a new code.");
       
-      toast.success("Phone verified! You can now set a new password.");
-      setIsForgotPassword(false);
       setIsVerifying(false);
-      setIsLogin(true);
+      setIsSettingPhonePassword(true);
+      toast.success("Phone verified. Choose a new password.");
     } catch (error: any) {
       toast.error(error.message || "Invalid verification code");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePhonePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phoneNewPassword.length < 6) {
+      toast.error("Your password must be at least 6 characters.");
+      return;
+    }
+    if (phoneNewPassword !== phoneConfirmPassword) {
+      toast.error("The passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: phoneNewPassword });
+      if (error) throw error;
+
+      toast.success("Your password has been updated.");
+      setIsSettingPhonePassword(false);
+      setIsForgotPassword(false);
+      setIsLogin(true);
+      setPhoneNewPassword("");
+      setPhoneConfirmPassword("");
+    } catch (error: any) {
+      toast.error(error.message || "Unable to update your password. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -307,7 +339,54 @@ const Auth = () => {
         </div>
 
         {isForgotPassword ? (
-          isVerifying ? (
+          isSettingPhonePassword ? (
+            <form onSubmit={handlePhonePasswordReset} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="phoneNewPassword">New password</Label>
+                <Input
+                  id="phoneNewPassword"
+                  type="password"
+                  value={phoneNewPassword}
+                  onChange={(e) => setPhoneNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                  placeholder="At least 6 characters"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phoneConfirmPassword">Confirm new password</Label>
+                <Input
+                  id="phoneConfirmPassword"
+                  type="password"
+                  value={phoneConfirmPassword}
+                  onChange={(e) => setPhoneConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                  placeholder="Enter the password again"
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Updating..." : "Set New Password"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={loading}
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setIsSettingPhonePassword(false);
+                  setIsForgotPassword(false);
+                  setIsVerifying(false);
+                  setIsLogin(true);
+                }}
+              >
+                Cancel
+              </Button>
+            </form>
+          ) : isVerifying ? (
             <form onSubmit={handleVerifyCode} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="verificationCode">Verification Code</Label>
