@@ -283,10 +283,11 @@ export function AccountSettings() {
 
     setPasswordChanging(true);
     try {
-      const { error } = await supabase.auth.updateUser({
+      const passwordUpdate = {
         password: newPassword,
         current_password: currentPassword,
-      });
+      } as Parameters<typeof supabase.auth.updateUser>[0] & { current_password: string };
+      const { error } = await supabase.auth.updateUser(passwordUpdate);
 
       if (error) throw error;
 
