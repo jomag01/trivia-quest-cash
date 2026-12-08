@@ -148,9 +148,13 @@ export default function GoLiveDialog({ open, onOpenChange, onGoLive }: GoLiveDia
           streamer_id: user.id // Track who's sharing for commission purposes
         }));
 
-        await supabase
+        const { error: basketInsertError } = await supabase
           .from('live_stream_products')
           .insert(productInserts);
+        if (basketInsertError) {
+          console.error("Could not add selected products to the live basket:", basketInsertError);
+          toast.error("Your live is starting, but the selected products could not be added. Open Basket and add them again.");
+        }
       }
 
       if (useRestream) {

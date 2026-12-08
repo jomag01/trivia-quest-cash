@@ -11,7 +11,7 @@ import { useLiveBasket } from "./useLiveBasket";
 /** Seller-side basket control during a live: one-tap add, set basket #, pin one. */
 export default function LiveBasketManager({ streamId, onClose }: { streamId: string; onClose: () => void }) {
   const { user } = useAuth();
-  const { items, reload } = useLiveBasket(streamId);
+  const { items, reload, loading, error } = useLiveBasket(streamId);
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [catalog, setCatalog] = useState<any[]>([]);
@@ -114,6 +114,13 @@ export default function LiveBasketManager({ streamId, onClose }: { streamId: str
                 </button>
               );
             })}
+          </div>
+        ) : loading ? (
+          <p className="text-center text-muted-foreground text-sm py-8">Loading live basket…</p>
+        ) : error ? (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <p className="text-sm text-destructive">Couldn’t load the live basket.</p>
+            <Button size="sm" variant="outline" onClick={() => void reload()}>Retry</Button>
           </div>
         ) : items.length === 0 ? (
           <p className="text-center text-muted-foreground text-sm py-8">No products yet — tap Add.</p>

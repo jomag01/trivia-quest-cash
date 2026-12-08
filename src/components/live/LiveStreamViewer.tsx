@@ -84,13 +84,10 @@ export default function LiveStreamViewer({ stream, onClose, onMinimize }: LiveSt
   const { user } = useAuth();
   const navigate = useNavigate();
   const [comments, setComments] = useState<Comment[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
-  const { items: basketItems, pinned } = useLiveBasket(stream.id);
+  const { items: basketItems, pinned, loading: basketLoading, error: basketError, reload: reloadBasket } = useLiveBasket(stream.id);
+  const products = basketItems.map((item) => item.product as unknown as Product);
   const basketNo = new Map(basketItems.map((b) => [b.product.id, b.basket]));
-  useEffect(() => {
-    if (basketItems.length) setProducts(basketItems.map((b) => b.product as unknown as Product));
-  }, [basketItems]);
   const [newComment, setNewComment] = useState("");
   const [isFollowing, setIsFollowing] = useState(false);
   const [viewerCount, setViewerCount] = useState(stream.viewer_count || 0);
@@ -118,7 +115,6 @@ export default function LiveStreamViewer({ stream, onClose, onMinimize }: LiveSt
   useEffect(() => {
     if (stream.status !== 'live') return;
     fetchComments();
-    fetchProducts();
     checkFollowStatus();
     incrementViewCount();
     fetchUserDiamonds();
@@ -447,32 +443,6 @@ export default function LiveStreamViewer({ stream, onClose, onMinimize }: LiveSt
         })));
       } else {
         setComments(data);
-      }
-    }
-  };
-
-  const fetchProducts = async () => {
-    const { data: streamProducts } = await supabase
-      .from('live_stream_products')
-      .select('product_id, display_order')
-      .eq('stream_id', stream.id)
-      .order('display_order');
-    
-    if (streamProducts && streamProducts.length > 0) {
-      const productIds = streamProducts.map(sp => sp.product_id);
-      
-      const { data: productsData } = await supabase
-        .from('products')
-        .select('id, name, final_price, image_url, seller_id, diamond_reward')
-        .in('id', productIds)
-        .eq('is_active', true);
-      
-      if (productsData) {
-        const productMap = new Map(productsData.map(p => [p.id, p]));
-        const sortedProducts = streamProducts
-          .map(sp => productMap.get(sp.product_id))
-          .filter(Boolean) as Product[];
-        setProducts(sortedProducts);
       }
     }
   };
@@ -902,7 +872,14 @@ export default function LiveStreamViewer({ stream, onClose, onMinimize }: LiveSt
         {showProducts && (
           <div className="absolute bottom-14 left-2 right-14 max-h-40 z-30 bg-black/90 backdrop-blur-md rounded-xl p-2">
             <ScrollArea className="h-full">
-              {products.length > 0 ? (
+              {basketLoading ? (
+                <div className="py-4 text-center text-xs text-white/70">Loading products…</div>
+              ) : basketError ? (
+                <div className="flex flex-col items-center gap-2 py-4 text-center text-xs text-white/80">
+                  <span>Products couldn’t load.</span>
+                  <Button size="sm" variant="outline" onClick={() => void reloadBasket()}>Retry</Button>
+                </div>
+              ) : products.length > 0 ? (
                 <div className="flex gap-2 pb-1 overflow-x-auto">
                   {products.map((product) => (
                     <Card 

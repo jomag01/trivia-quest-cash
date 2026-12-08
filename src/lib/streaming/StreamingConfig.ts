@@ -232,18 +232,26 @@ export async function checkHardwareEncodingSupport(): Promise<{
 }
 
 // Get optimal media constraints based on quality preset
-export function getMediaConstraints(preset: StreamingQualityPreset): MediaStreamConstraints {
+export function getMediaConstraints(
+  preset: StreamingQualityPreset,
+  orientation: "portrait" | "landscape" = "landscape"
+): MediaStreamConstraints {
+  const isPortrait = orientation === "portrait";
+  const width = isPortrait ? preset.height : preset.width;
+  const height = isPortrait ? preset.width : preset.height;
+  const aspectRatio = width / height;
+
   return {
     video: {
-      width: { ideal: preset.width, max: preset.width },
-      height: { ideal: preset.height, max: preset.height },
+      width: { ideal: width, max: width },
+      height: { ideal: height, max: height },
       frameRate: { ideal: preset.frameRate, max: preset.frameRate },
       facingMode: 'user',
       // Request hardware acceleration
       ...(typeof (window as any).MediaTrackConstraints !== 'undefined' && {
         advanced: [
-          { width: preset.width, height: preset.height },
-          { aspectRatio: preset.width / preset.height }
+          { width, height },
+          { aspectRatio }
         ]
       })
     },

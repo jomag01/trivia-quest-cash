@@ -316,7 +316,8 @@ export default function BroadcasterView({ streamId, onEndStream }: BroadcasterVi
       setCurrentQuality(qualityKey);
       
       // Get optimized media constraints with hardware encoding and camera facing mode
-      const baseConstraints = getMediaConstraints(optimalQuality);
+      const cameraOrientation = window.matchMedia("(orientation: portrait)").matches ? "portrait" : "landscape";
+      const baseConstraints = getMediaConstraints(optimalQuality, cameraOrientation);
       const constraints = {
         ...baseConstraints,
         video: {
