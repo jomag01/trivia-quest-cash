@@ -124,7 +124,7 @@ export const SponsoredListingDialog = ({
       const costPerImpression = settings?.cost_per_impression || 0.10;
       const estimatedImpressions = Math.floor(budget / costPerImpression);
 
-      const { error } = await supabase.from("sponsored_listings").insert({
+      const { error } = await supabase.from("sponsored_listings").insert([{
         user_id: user.id,
         listing_type: listingType,
         listing_id: listingId,
@@ -132,7 +132,6 @@ export const SponsoredListingDialog = ({
         listing_image_url: listingImageUrl,
         budget_amount: budget,
         duration_days: duration,
-        daily_budget: budget / duration,
         total_impressions_target: estimatedImpressions,
         daily_impression_cap: Math.ceil(estimatedImpressions / duration),
         payment_proof_url: paymentProofUrl,
@@ -140,7 +139,7 @@ export const SponsoredListingDialog = ({
         referrer_id: referrerId,
         status: "pending",
         boost_multiplier: settings?.boost_multiplier || 2.0
-      });
+      }]);
 
       if (error) throw error;
 
