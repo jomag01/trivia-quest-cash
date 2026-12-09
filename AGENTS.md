@@ -12,3 +12,4 @@
 - Weather's worldwide cyclone tracker reads GDACS alerts and Open-Meteo point forecasts in the client, with a bundled world outline; separate alert history from model forecasts to avoid implying advisory-grade live tracking.
 - Keep weather-map zoom/pan in the maintained transform library and resolve clicked coordinates through the SVG screen transform so point selection remains accurate at any scale.
 - Store Shop delivery preferences as calendar dates at least 14 days (2 weeks) after the Manila day, validated on client and server (orders.validate_order_delivery_date); use shared order-linked ProviderChat for scheduling and seller order membership for multi-seller carts so requests reach each seller.
+- Store authenticated link-tracking ownership in a private helper table populated on insert, so only each visitor can update their own conversion without exposing ownership to referrers.

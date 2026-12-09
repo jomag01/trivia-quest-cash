@@ -8695,6 +8695,33 @@ export type Database = {
           },
         ]
       }
+      link_tracking_owners: {
+        Row: {
+          created_at: string
+          tracking_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          tracking_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          tracking_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_tracking_owners_tracking_id_fkey"
+            columns: ["tracking_id"]
+            isOneToOne: true
+            referencedRelation: "link_tracking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_duration_tiers: {
         Row: {
           created_at: string | null

@@ -130,10 +130,12 @@ export const PostCard = ({ post, onDelete }: { post: Post; onDelete: () => void 
   };
 
   const recordView = async () => {
-    await supabase.from("post_views").insert({
-      post_id: post.id,
-      user_id: user?.id || null,
-    });
+    if (user) {
+      await supabase.from("post_views").insert({
+        post_id: post.id,
+        user_id: user.id,
+      });
+    }
     trackInteraction('view', post.media_type === 'video' ? 'video' : 'post', post.id);
   };
 

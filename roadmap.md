@@ -21,3 +21,7 @@
 - [x] Pro: green screen, auto background removal, custom image/video background, stickers
 - [x] Cross-platform live via Restream (Restream → BeesBuy custom RTMP)
 - [x] Itemize ALL paid features in admin with per-feature referral / Unilevel / Stairstep / other commission settings and feed them into the sales system
+
+## Selected security findings
+- [x] Apply owner/admin limits to selected private records, referral inserts, seller records, and file changes; latest scan no longer detects 36 selected entries
+- [ ] Resolve remaining 40 selected public-read and tracking findings — waiting for visibility choices for profiles/media/social/live/booking data and campaign totals

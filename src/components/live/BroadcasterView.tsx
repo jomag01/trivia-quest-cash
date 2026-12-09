@@ -358,7 +358,7 @@ export default function BroadcasterView({ streamId, onEndStream }: BroadcasterVi
       void saveThumbnail(stream);
 
       // Mark live (started_at is set once by the server and kept on reconnect)
-      await supabase.from('live_streams').update({ status: 'live', stream_key: `live_${streamId}` }).eq('id', streamId);
+      await supabase.from('live_streams').update({ status: 'live' }).eq('id', streamId);
 
       setIsConnecting(false);
       toast.success("You're live!");
