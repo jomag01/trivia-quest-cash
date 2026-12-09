@@ -24,4 +24,4 @@
 
 ## Selected security findings
 - [x] Apply owner/admin limits to selected private records, referral inserts, seller records, and file changes; latest scan no longer detects 36 selected entries
-- [ ] Resolve remaining 40 selected public-read and tracking findings — waiting for visibility choices for profiles/media/social/live/booking data and campaign totals
+- [ ] Apply the confirmed owner-only visibility to the remaining selected data and media; pause browser-updated campaign totals until a trusted flow is available
